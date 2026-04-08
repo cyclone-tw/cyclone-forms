@@ -367,7 +367,7 @@
   </div>
 
   <script>
-    var GAS_URL = 'https://script.google.com/macros/s/AKfycbwbZkBbAT93cwUo8ig0207lBpv2pLG0cSMOFXoG0a1Uc7502HXBpm2iTeQbDdyWkcS3/exec';
+    var GAS_URL = 'https://script.google.com/macros/s/AKfycbxBjQVq_jbMzesG8RyL7JrCWukHqOgq9P8-eNMH1aKVYgJpiZ-P4U455GjHWQJNQ12B/exec';
 
     // 代表色選項
     var colors = [
@@ -433,22 +433,31 @@
         expectation: document.getElementById('expectation').value.trim()
       };
 
-      fetch(GAS_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      })
-      .then(function() {
-        document.getElementById('form').style.display = 'none';
-        document.getElementById('success').style.display = 'block';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      })
-      .catch(function() {
-        alert('送出失敗，請再試一次');
+      // 使用 JSONP 方式繞過 CORS
+      var callbackName = 'formCallback_' + Date.now();
+      window[callbackName] = function(result) {
+        delete window[callbackName];
+        document.body.removeChild(script);
+        if (result && result.success) {
+          document.getElementById('form').style.display = 'none';
+          document.getElementById('success').style.display = 'block';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          alert('送出失敗，請再試一次');
+          btn.disabled = false;
+          btn.textContent = '送出表單';
+        }
+      };
+
+      var script = document.createElement('script');
+      script.src = GAS_URL + '?callback=' + callbackName + '&data=' + encodeURIComponent(JSON.stringify(data));
+      script.onerror = function() {
+        delete window[callbackName];
+        alert('送出失敗，請檢查網路連線');
         btn.disabled = false;
         btn.textContent = '送出表單';
-      });
+      };
+      document.body.appendChild(script);
     });
   </script>
 </body>
