@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>26'Q2 打造AI工作流 — 成員資料與意願確認</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans TC', sans-serif;
+      background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3e 50%, #0d1b2a 100%);
+      color: #f0f0ff;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      padding: 40px 20px 10px;
+    }
+
+    .header .emoji-hero { font-size: 2.5em; margin-bottom: 12px; }
+
+    .header h1 {
+      font-size: 1.6em;
+      background: linear-gradient(135deg, #6C63FF, #00D9FF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      color: #8888aa;
+      font-size: 0.95em;
+      line-height: 1.6;
+    }
+
+    .notice {
+      background: rgba(108, 99, 255, 0.1);
+      border: 1px solid rgba(108, 99, 255, 0.3);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 20px 0 24px;
+      font-size: 0.88em;
+      color: #a0a0cc;
+      line-height: 1.6;
+    }
+
+    .notice strong { color: #c0c0ff; }
+
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 14px;
+      transition: border-color 0.2s;
+    }
+
+    .card:focus-within {
+      border-color: rgba(108, 99, 255, 0.4);
+    }
+
+    .card h2 {
+      font-size: 1em;
+      margin-bottom: 4px;
+      color: #d0d0ff;
+    }
+
+    .card .desc {
+      font-size: 0.83em;
+      color: #7777aa;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .required::after {
+      content: ' *';
+      color: #ff6b6b;
+      font-weight: normal;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 12px 14px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      color: #f0f0ff;
+      font-size: 1em;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: #6C63FF;
+      background: rgba(108, 99, 255, 0.08);
+    }
+
+    input::placeholder, textarea::placeholder { color: #555577; }
+
+    textarea { resize: vertical; min-height: 70px; }
+
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+      font-size: 0.95em;
+    }
+
+    .radio-option:hover {
+      background: rgba(108, 99, 255, 0.1);
+      border-color: rgba(108, 99, 255, 0.3);
+    }
+
+    .radio-option:has(input:checked) {
+      background: rgba(108, 99, 255, 0.15);
+      border-color: #6C63FF;
+    }
+
+    .radio-option input[type="radio"] {
+      accent-color: #6C63FF;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+    }
+
+    .color-swatch {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+      position: relative;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.15);
+      box-shadow: 0 0 12px rgba(255,255,255,0.15);
+    }
+
+    .color-swatch.selected {
+      border-color: #fff;
+      transform: scale(1.2);
+      box-shadow: 0 0 16px rgba(255,255,255,0.25);
+    }
+
+    .color-name {
+      display: none;
+      position: absolute;
+      bottom: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.7em;
+      color: #8888aa;
+      white-space: nowrap;
+    }
+
+    .color-swatch.selected .color-name { display: block; }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #6C63FF, #5a4fff);
+      color: #fff;
+      font-size: 1.1em;
+      font-weight: 600;
+      font-family: inherit;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      margin-top: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .success {
+      text-align: center;
+      padding: 80px 20px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .success .check { font-size: 3.5em; margin-bottom: 16px; }
+
+    .success h2 {
+      font-size: 1.5em;
+      background: linear-gradient(135deg, #00F5A0, #00D9FF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+
+    .success p { color: #8888aa; line-height: 1.6; }
+
+    .error-msg { color: #ff6b6b; font-size: 0.83em; margin-top: 6px; display: none; }
+
+    .footer {
+      text-align: center;
+      padding: 30px 20px;
+      color: #444466;
+      font-size: 0.8em;
+    }
+
+    @media (max-width: 480px) {
+      .color-grid { gap: 10px; }
+      .card { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="emoji-hero">🌀</div>
+      <h1>26'Q2 打造AI工作流</h1>
+      <p>共學團成員資料與意願確認</p>
+    </div>
+
+    <div class="notice">
+      <strong>為什麼要填這份表單？</strong><br>
+      我們正在建立共學團網站，需要你的基本資料來製作成員頁面。<br>
+      填寫前請放心：目前 repo 為 <strong>private</strong>，未來若公開會再通知大家。
+    </div>
+
+    <form id="form">
+      <!-- 暱稱 -->
+      <div class="card">
+        <h2 class="required">你的暱稱</h2>
+        <p class="desc">在共學團中使用的名字（非本名）</p>
+        <input type="text" id="nickname" placeholder="例：Cyclone" required>
+      </div>
+
+      <!-- Emoji -->
+      <div class="card">
+        <h2 class="required">自選 Emoji 頭像</h2>
+        <p class="desc">選一個代表你的 emoji，會顯示在網站成員列表旁</p>
+        <input type="text" id="emoji" placeholder="例：🌀 🦊 ⚡ 🎯 🦋 ☀️ 🧪 🎨" required>
+      </div>
+
+      <!-- 代表色 -->
+      <div class="card">
+        <h2 class="required">自選代表色</h2>
+        <p class="desc">點選一個你喜歡的顏色，會用在網站上你的個人區塊</p>
+        <div class="color-grid" id="colorGrid"></div>
+        <input type="hidden" id="color">
+        <p class="error-msg" id="colorError">請選擇一個代表色</p>
+      </div>
+
+      <!-- 自我介紹 -->
+      <div class="card">
+        <h2 class="required">一句自我介紹</h2>
+        <p class="desc">簡短一句話，讓大家認識你</p>
+        <input type="text" id="intro" placeholder="例：想用 AI 解決工作上的重複性任務" required>
+      </div>
+
+      <!-- 角色 -->
+      <div class="card">
+        <h2 class="required">你的角色</h2>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="role" value="小隊長" required>
+            <span>小隊長</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="role" value="小隊員">
+            <span>小隊員</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="role" value="陪跑員">
+            <span>陪跑員</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 同意 -->
+      <div class="card">
+        <h2 class="required">你同意以上資料顯示在共學團網站上嗎？</h2>
+        <p class="desc">網站目前為私人專案（private repo），未來若要公開會再另行通知</p>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="consent" value="同意" required>
+            <span>同意</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="consent" value="不同意">
+            <span>不同意</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="consent" value="有疑慮想私訊討論">
+            <span>有疑慮，想私訊討論</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 結束後 -->
+      <div class="card">
+        <h2 class="required">共學團結束後，你希望個人資料如何處理？</h2>
+        <p class="desc">共學成果會保留，此處僅針對個人資料（暱稱、頭像等）</p>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="dataAfter" value="保留" required>
+            <span>保留</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="dataAfter" value="移除">
+            <span>移除</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="dataAfter" value="到時候再說">
+            <span>到時候再說</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 期待 -->
+      <div class="card">
+        <h2>你對這次共學最期待的事？（選填）</h2>
+        <textarea id="expectation" placeholder="自由填寫，沒有也沒關係"></textarea>
+      </div>
+
+      <button type="submit" class="btn" id="submitBtn">送出表單</button>
+    </form>
+
+    <div class="success" id="success" style="display:none;">
+      <div class="check">✅</div>
+      <h2>感謝填寫！</h2>
+      <p>你的資料已送出。<br>我們會在網站上呈現你的資訊，有任何問題歡迎私訊 Cyclone。</p>
+    </div>
+
+    <div class="footer">
+      🌀 Cyclone × 26'Q2 打造AI工作流共學團
+    </div>
+  </div>
+
+  <script>
+    var GAS_URL = 'https://script.google.com/macros/s/AKfycbwbZkBbAT93cwUo8ig0207lBpv2pLG0cSMOFXoG0a1Uc7502HXBpm2iTeQbDdyWkcS3/exec';
+
+    // 代表色選項
+    var colors = [
+      { name: '紫羅蘭', hex: '#6C63FF' },
+      { name: '天空藍', hex: '#00D9FF' },
+      { name: '薄荷綠', hex: '#00F5A0' },
+      { name: '珊瑚橘', hex: '#FF6B6B' },
+      { name: '陽光黃', hex: '#FFD93D' },
+      { name: '櫻花粉', hex: '#FF8FAB' },
+      { name: '深海藍', hex: '#1E3A8A' },
+      { name: '森林綠', hex: '#166534' },
+      { name: '暖橙',   hex: '#F97316' },
+      { name: '薰衣草', hex: '#A78BFA' },
+      { name: '玫瑰金', hex: '#E8A87C' },
+      { name: '冰川灰', hex: '#94A3B8' }
+    ];
+
+    var grid = document.getElementById('colorGrid');
+    var colorInput = document.getElementById('color');
+    var colorError = document.getElementById('colorError');
+
+    colors.forEach(function(c) {
+      var swatch = document.createElement('div');
+      swatch.className = 'color-swatch';
+      swatch.style.backgroundColor = c.hex;
+      swatch.title = c.name + ' ' + c.hex;
+
+      var nameLabel = document.createElement('span');
+      nameLabel.className = 'color-name';
+      nameLabel.textContent = c.name;
+      swatch.appendChild(nameLabel);
+
+      swatch.addEventListener('click', function() {
+        document.querySelectorAll('.color-swatch').forEach(function(s) { s.classList.remove('selected'); });
+        swatch.classList.add('selected');
+        colorInput.value = c.hex;
+        colorError.style.display = 'none';
+      });
+      grid.appendChild(swatch);
+    });
+
+    document.getElementById('form').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      if (!colorInput.value) {
+        colorError.style.display = 'block';
+        document.getElementById('colorGrid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      var btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = '送出中...';
+
+      var data = {
+        nickname: document.getElementById('nickname').value.trim(),
+        emoji: document.getElementById('emoji').value.trim(),
+        color: colorInput.value,
+        intro: document.getElementById('intro').value.trim(),
+        role: document.querySelector('input[name="role"]:checked').value,
+        consent: document.querySelector('input[name="consent"]:checked').value,
+        dataAfter: document.querySelector('input[name="dataAfter"]:checked').value,
+        expectation: document.getElementById('expectation').value.trim()
+      };
+
+      fetch(GAS_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(function() {
+        document.getElementById('form').style.display = 'none';
+        document.getElementById('success').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      })
+      .catch(function() {
+        alert('送出失敗，請再試一次');
+        btn.disabled = false;
+        btn.textContent = '送出表單';
+      });
+    });
+  </script>
+</body>
+</html>
