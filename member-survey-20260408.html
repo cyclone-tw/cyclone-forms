@@ -367,7 +367,7 @@
   </div>
 
   <script>
-    var GAS_URL = 'https://script.google.com/macros/s/AKfycbxuEvBJFXos5XPI22tN_WNAqUojmq2-6I1TWvpMgXYfyOa7ux-Jz3RYM7mCNfLqEp2j/exec';
+    var API_URL = 'https://cyclone-form-api.cyclone-notion.workers.dev/submit';
 
     // 代表色選項
     var colors = [
@@ -433,12 +433,14 @@
         expectation: document.getElementById('expectation').value.trim()
       };
 
-      // 使用 JSONP 方式繞過 CORS
-      var callbackName = 'formCallback_' + Date.now();
-      window[callbackName] = function(result) {
-        delete window[callbackName];
-        document.body.removeChild(script);
-        if (result && result.success) {
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(result) {
+        if (result.success) {
           document.getElementById('form').style.display = 'none';
           document.getElementById('success').style.display = 'block';
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -447,17 +449,12 @@
           btn.disabled = false;
           btn.textContent = '送出表單';
         }
-      };
-
-      var script = document.createElement('script');
-      script.src = GAS_URL + '?callback=' + callbackName + '&data=' + encodeURIComponent(JSON.stringify(data));
-      script.onerror = function() {
-        delete window[callbackName];
+      })
+      .catch(function() {
         alert('送出失敗，請檢查網路連線');
         btn.disabled = false;
         btn.textContent = '送出表單';
-      };
-      document.body.appendChild(script);
+      });
     });
   </script>
 </body>
